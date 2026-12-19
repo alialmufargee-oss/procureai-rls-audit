@@ -32,8 +32,12 @@ def load_required_tables(path: Path | None) -> list[str]:
     tables = data.get("required_tables", []) if isinstance(data, dict) else data
     return [t.strip().lower() for t in tables if isinstance(t, str) and t.strip()]
 
+def audit_sql(
+    sql_text: str,
+    required_tables: list[str] | None = None,
+    force_rls_tables: set[str] | None = None,
+) -> dict:
 
-def audit_sql(sql_text: str, required_tables: list[str], force_rls_tables: set[str]) -> dict:
     tables = sorted({m.group(1).lower() for m in TABLE_RE.finditer(sql_text)})
     rls_enabled = {m.group(1).lower() for m in RLS_ENABLE_RE.finditer(sql_text)}
     rls_forced = {m.group(1).lower() for m in RLS_FORCE_RE.finditer(sql_text)}
