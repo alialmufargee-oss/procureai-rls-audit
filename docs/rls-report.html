@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ProcureAI v7 — RLS Audit Report</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 24px; }
+    .card { max-width: 780px; margin: 0 auto; background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 24px; }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    .muted { color: #94a3b8; font-size: 14px; margin-bottom: 20px; }
+    .badge { display: inline-block; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 13px; background: #14532d; color: #86efac; }
+    .badge.fail { background: #450a0a; color: #fca5a5; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
+    .stat { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px; }
+    .stat .val { font-size: 24px; font-weight: 700; margin-top: 6px; }
+    pre { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px; overflow-x: auto; direction: ltr; text-align: left; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>لوحة تدقيق سياسات RLS — ProcureAI v7</h1>
+    <div class="muted">تقرير تلقائي مرتبط بـ <code>rls_gate_report.json</code></div>
+    <div id="status" class="badge">جاري التحميل...</div>
+    <div class="grid">
+      <div class="stat"><div>الجداول المفحوصة</div><div id="tables" class="val">-</div></div>
+      <div class="stat"><div>تفعيل RLS</div><div id="rls" class="val">-</div></div>
+      <div class="stat"><div>السياسات (Policies)</div><div id="policies" class="val">-</div></div>
+    </div>
+    <pre id="raw">Loading rls_gate_report.json...</pre>
+  </div>
+  <script>
+    fetch("./rls_gate_report.json", { cache: "no-store" })
+      .then(r => r.json())
+      .then(data => {
+        const el = document.getElementById("status");
+        el.textContent = data.passed ? "PASSED — مطابق لمعايير الأمان" : "FAILED — توجد ملاحظات";
+        el.className = data.passed ? "badge" : "badge fail";
+        document.getElementById("tables").textContent = data.tables_checked ?? 0;
+        document.getElementById("rls").textContent = data.rls_enabled_count ?? 0;
+        document.getElementById("policies").textContent = data.policies_count ?? 0;
+        document.getElementById("raw").textContent = JSON.stringify(data, null, 2);
+      })
+      .catch(err => {
+        const el = document.getElementById("status");
+        el.textContent = "بانتظار أول تشغيل لـ Workflow";
+        el.className = "badge fail";
+        document.getElementById("raw").textContent = String(err);
+      });
+  </script>
+</body>
+</html>
