@@ -38,7 +38,9 @@ def audit_sql(
     force_rls_tables: set[str] | None = None,
 ) -> dict:
 
-    tables = sorted({m.group(1).lower() for m in TABLE_RE.finditer(sql_text)})
+    required_list = [t.strip().lower() for t in (required_tables or []) if isinstance(t, str) and t.strip()]
+forced_set = {t.strip().lower() for t in (force_rls_tables or set()) if isinstance(t, str) and t.strip()}
+tables = sorted({m.group(1).lower() for m in TABLE_RE.finditer(sql_text)})
     rls_enabled = {m.group(1).lower() for m in RLS_ENABLE_RE.finditer(sql_text)}
     rls_forced = {m.group(1).lower() for m in RLS_FORCE_RE.finditer(sql_text)}
 
