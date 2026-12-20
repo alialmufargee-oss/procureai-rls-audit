@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ProcureAI v7 — الغزالية وبغداد</title>
+  <style>
+    body{font-family:system-ui,-apple-system,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:20px}
+    .card{max-width:720px;margin:0 auto 16px;background:#1e293b;border-radius:12px;padding:18px;border:1px solid #334155}
+    label{display:block;font-size:13px;color:#94a3b8;margin:10px 0 4px}
+    input,select,button{width:100%;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:15px;box-sizing:border-box}
+    button{background:#16a34a;border:none;font-weight:700;cursor:pointer;margin-top:14px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .kpi{background:#0f172a;padding:12px;border-radius:8px;text-align:center}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:8px;border-bottom:1px solid #334155;text-align:right}
+    .btn-sm{padding:5px 8px;font-size:12px;margin:0;background:#2563eb}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>ProcureAI v7 — لوحة الصفقات الحية</h2>
+    <div class="grid">
+      <div class="kpi"><div id="kpiTotal">0</div><small>إجمالي الصفقات</small></div>
+      <div class="kpi"><div id="kpiRate">0%</div><small>نسبة الإتمام</small></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>إضافة صفقة جديدة (FINAL-POLICY-V7)</h3>
+    <label>السعر ($)</label>
+    <input id="price" type="number" step="0.01" value="1000" />
+
+    <label>طريقة الدفع</label>
+    <select id="bridge">
+      <option value="agent_cash_bridge">جسر كاش (وكيل الغزالية)</option>
+      <option value="direct_transfer">تحويل مباشر (بدون جسر)</option>
+    </select>
+
+    <label>حالة التوثيق والتسليم</label>
+    <select id="mode">
+      <option value="verified_normal">بائع موثّق — تأمين بائع 5%</option>
+      <option value="unverified_or_same_day">غير موثّق أو تسليم نفس اليوم — تأمين متبادل 5%</option>
+    </select>
+
+    <button id="createBtn" type="button">حفظ الصفقة في Supabase</button>
+    <p id="msg" style="color:#4ade80;font-size:13px"></p>
+  </div>
+
+  <div class="card">
+    <h3>الصفقات المسجلة</h3>
+    <table>
+      <thead><tr><th>السعر</th><th>الجسر</th><th>الرسوم</th><th>الحالة</th><th>إجراء</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    // ضع هنا قيم مشروعك من ملاحظاتك
+    const SUPABASE_URL = 'https://YOUR_PROJECT_REF.supabase.co';
+    const SUPABASE_KEY = 'YOUR_PUBLISHABLE_KEY';
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    function calcPolicy(price, bridge, mode) {
+      const p = Number(price) || 0;
+      const buyerFee = +(p * 0.01).toFixed(2);
+      const sellerFee = +(p * 0.01).toFixed(2);
+      const bridgeFee = bridge === 'agent_cash_bridge' ? Math.max(8, +(p * 0.01).toFixed(2)) : 0;
+      const collateral = +(p * 0.05).toFixed(2);
+      const mutual = mode === 'unverified_or_same_day';
+      return {
+        price: p,
+        payment_bridge: bridge,
+        source_verified: !mutual,
+        same_day_exact_time_delivery: mutual,
+        collateral_mode: mutual ? 'mutual_5pct' : 'seller_only_5pct',
+        seller_collateral_amount: collateral,
+        buyer_collateral_amount: mutual ? collateral : 0,
+        buyer_fee: buyerFee,
+        seller_fee: sellerFee,
+        bridge_fee: bridgeFee,
+        status: 'pending'
+      };
+    }
+
+    async function loadDeals() {
+      const { data, error } = await supabase
+        .from('deals')
+        .select('id,price,payment_bridge,buyer_fee,seller_fee,bridge_fee,status')
+        .order('id', { ascending: false })
+        .limit(30);
+      if (error) { document.getElementById('msg').textContent = error.message; return; }
+      const total = data.length;
+      const completed = data.filter(d => d.status === 'completed').length;
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiRate').textContent = total ? ((completed / total) * 100).toFixed(1) + '%' : '0%';
+      document.getElementById('rows').innerHTML = data.map(d => `
+        <tr>
+          <td>$${d.price}</td>
+          <td>${d.payment_bridge === 'agent_cash_bridge' ? 'كاش' : 'مباشر'}</td>
+          <td>$${(+d.buyer_fee + +d.seller_fee + +d.bridge_fee).toFixed(2)}</td>
+          <td>${d.status}</td>
+          <td>${d.status !== 'completed' ? `<button class="btn-sm" data-id="${d.id}">إتمام</button>` : 'مكتمل'}</td>
+        </tr>
+      `).join('');
+      document.querySelectorAll('[data-id]').forEach(btn => {
+        btn.onclick = async () => {
+          await supabase.from('deals').update({ status: 'completed' }).eq('id', btn.dataset.id);
+          loadDeals();
+        };
+      });
+    }
+
+    document.getElementById('createBtn').onclick = async () => {
+      const payload = calcPolicy(
+        document.getElementById('price').value,
+        document.getElementById('bridge').value,
+        document.getElementById('mode').value
+      );
+      const { error } = await supabase.from('deals').insert(payload);
+      document.getElementById('msg').textContent = error ? error.message : 'تمت إضافة الصفقة بنجاح.';
+      loadDeals();
+    };
+
+    loadDeals();
+  </script>
+</body>
+</html>
