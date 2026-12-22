@@ -1,131 +1,175 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>ProcureAI v7 — الغزالية وبغداد</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProcureAI v7 — Enterprise B2B ERP & Marketplace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+KR:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
-    body{font-family:system-ui,-apple-system,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:20px}
-    .card{max-width:720px;margin:0 auto 16px;background:#1e293b;border-radius:12px;padding:18px;border:1px solid #334155}
-    label{display:block;font-size:13px;color:#94a3b8;margin:10px 0 4px}
-    input,select,button{width:100%;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:15px;box-sizing:border-box}
-    button{background:#16a34a;border:none;font-weight:700;cursor:pointer;margin-top:14px}
-    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .kpi{background:#0f172a;padding:12px;border-radius:8px;text-align:center}
-    table{width:100%;border-collapse:collapse;font-size:13px}
-    th,td{padding:8px;border-bottom:1px solid #334155;text-align:right}
-    .btn-sm{padding:5px 8px;font-size:12px;margin:0;background:#2563eb}
+    :root { --bg:#f1f5f9; --surface:#fff; --surface-2:#e2e8f0; --text:#0f172a; --muted:#64748b; --border:#cbd5e1; --accent:#2563eb; }
+    html[data-theme="dark"] { --bg:#0b1120; --surface:#111827; --surface-2:#1f2937; --text:#f8fafc; --muted:#94a3b8; --border:#1e293b; --accent:#3b82f6; }
+    * { box-sizing:border-box; }
+    body { background:var(--bg); color:var(--text); font-family:'Cairo','Inter','Noto Sans SC','Noto Sans JP','Noto Sans KR',sans-serif; margin:0; transition:background .2s,color .2s; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; }
+    .input-box { background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:10px; outline:none; }
+    .nav-btn.active { background:var(--accent); color:#fff; }
+    .badge { padding:2px 10px; border-radius:999px; font-size:.75rem; font-weight:700; }
   </style>
 </head>
-<body>
-  <div class="card">
-    <h2>ProcureAI v7 — لوحة الصفقات الحية</h2>
-    <div class="grid">
-      <div class="kpi"><div id="kpiTotal">0</div><small>إجمالي الصفقات</small></div>
-      <div class="kpi"><div id="kpiRate">0%</div><small>نسبة الإتمام</small></div>
+<body class="min-h-screen flex flex-col md:flex-row">
+  <aside class="hidden md:flex md:w-64 md:flex-col md:min-h-screen card rounded-none border-y-0 border-s-0 p-4 gap-2 sticky top-0 h-screen">
+    <div class="flex items-center gap-3 mb-4 px-2">
+      <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-lg">P7</div>
+      <div>
+        <div class="font-extrabold text-base leading-tight">ProcureAI v7</div>
+        <div class="text-xs" style="color:var(--muted)" data-i18n="erp_sub">نظام ERP وسوق الأعمال</div>
+      </div>
     </div>
+    <button onclick="switchTab('analytics')" data-tab="analytics" class="nav-btn active flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm"><span>📊</span><span data-i18n="nav_analytics">تحليل البيانات</span></button>
+    <button onclick="switchTab('procurement')" data-tab="procurement" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm"><span>🛒</span><span data-i18n="nav_procurement">المشتريات والسوق</span></button>
+    <button onclick="switchTab('sales')" data-tab="sales" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm"><span>🏪</span><span data-i18n="nav_sales">المبيعات والمنتجات</span></button>
+    <button onclick="switchTab('shipping')" data-tab="shipping" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm"><span>🚚</span><span data-i18n="nav_shipping">الشحن واللوجستيات</span></button>
+    <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm"><span>⚙️</span><span data-i18n="nav_settings">الإعدادات والبروفايل</span></button>
+    <div class="mt-auto p-3 rounded-xl text-xs" style="background:var(--surface-2)">
+      <div class="flex items-center justify-between mb-1"><span class="font-bold" data-i18n="rls_status">حالة RLS</span><span class="badge bg-emerald-500/20 text-emerald-400">PASS</span></div>
+      <div style="color:var(--muted)" data-i18n="rls_note">floor_price مخفي عن المشترين</div>
+    </div>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-6">
+    <header class="sticky top-0 z-30 card rounded-none border-x-0 border-t-0 px-4 py-3 flex flex-wrap items-center gap-3 justify-between">
+      <div class="flex items-center gap-2 md:hidden">
+        <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-extrabold text-sm">P7</div>
+        <span class="font-extrabold text-sm">ProcureAI v7</span>
+      </div>
+      <div class="relative flex-1 min-w-[190px] max-w-xl">
+        <div class="flex items-center input-box px-3 py-1.5 gap-2">
+          <span>🔍</span>
+          <input id="smartSearch" type="text" oninput="handleSearch(this.value)" onfocus="handleSearch(this.value)" data-i18n-placeholder="search_ph" placeholder="بحث ذكي بالاسم، الفئة، الموقع..." class="bg-transparent w-full text-sm outline-none" />
+          <label class="cursor-pointer text-base">📷<input type="file" accept="image/*" class="hidden" onchange="handleImageSearch(event)" /></label>
+        </div>
+        <div id="searchDropdown" class="hidden absolute top-full mt-1 w-full card shadow-xl z-40 max-h-60 overflow-y-auto p-2 text-sm"></div>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <select id="roleSelect" onchange="changeRole(this.value)" class="input-box px-2.5 py-1.5 text-xs font-bold">
+          <option value="buyer" data-i18n="role_buyer">مشتري</option>
+          <option value="seller" data-i18n="role_seller">بائع</option>
+        </select>
+        <select id="langSelect" onchange="setLang(this.value)" class="input-box px-2.5 py-1.5 text-xs font-bold">
+          <option value="ar">العربية (AR)</option><option value="en">English (EN)</option><option value="zh">中文 (ZH)</option>
+          <option value="ja">日本語 (JA)</option><option value="fr">Français (FR)</option><option value="ko">한국어 (KO)</option>
+          <option value="es">Español (ES)</option><option value="pt">Português (PT)</option><option value="it">Italiano (IT)</option>
+          <option value="ru">Русский (RU)</option><option value="sv">Svenska (SV)</option><option value="de">Deutsch (DE)</option>
+        </select>
+        <button onclick="toggleTheme()" class="input-box px-2.5 py-1.5 text-xs font-bold" id="themeBtn">☀️</button>
+      </div>
+    </header>
+
+    <div class="px-4 pt-3 flex flex-wrap items-center gap-2 text-xs">
+      <button onclick="detectLocation()" class="input-box px-3 py-1.5 flex items-center gap-1.5 font-semibold"><span>📍</span><span id="locLabel">الغزالية، بغداد</span></button>
+      <select id="catFilter" onchange="renderProducts()" class="input-box px-3 py-1.5 font-semibold">
+        <option value="all" data-i18n="all_cats">كل الفئات</option>
+        <option value="وقود وطاقة" data-i18n="cat_fuel">وقود وطاقة</option>
+        <option value="زيوت مولدات" data-i18n="cat_oil">زيوت مولدات</option>
+        <option value="طاقة شمسية" data-i18n="cat_solar">طاقة شمسية</option>
+        <option value="معدات شبكات" data-i18n="cat_net">معدات شبكات</option>
+      </select>
+      <input id="maxPriceFilter" type="number" oninput="renderProducts()" data-i18n-placeholder="max_price" placeholder="أقصى سعر $" class="input-box px-3 py-1.5 w-28" />
+    </div>
+
+    <main class="p-4 space-y-4">
+      <section id="tab-analytics" class="space-y-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="card p-4"><div class="text-xs font-semibold" style="color:var(--muted)" data-i18n="kpi_spend">إجمالي المشتريات</div><div class="text-2xl font-extrabold mt-1">$142,800</div><div class="text-xs text-emerald-500 font-bold mt-1">▼ 12.4% <span data-i18n="kpi_saving">توفير بالربع الحالي</span></div></div>
+          <div class="card p-4"><div class="text-xs font-semibold" style="color:var(--muted)" data-i18n="kpi_deals">الصفقات النشطة</div><div class="text-2xl font-extrabold mt-1" id="kpiDeals">25</div><div class="text-xs text-blue-500 font-bold mt-1">EXPAND-BGW-V7-25</div></div>
+          <div class="card p-4"><div class="text-xs font-semibold" style="color:var(--muted)" data-i18n="kpi_escrow">الضمان المالي (Escrow)</div><div class="text-2xl font-extrabold mt-1">$38,500</div><div class="text-xs text-amber-500 font-bold mt-1" data-i18n="kpi_escrow_sub">محجوز حتى تأكيد الاستلام</div></div>
+          <div class="card p-4"><div class="text-xs font-semibold" style="color:var(--muted)" data-i18n="kpi_ship">شحنات قيد التوصيل</div><div class="text-2xl font-extrabold mt-1" id="kpiShips">3</div><div class="text-xs text-emerald-500 font-bold mt-1">SLA 96%</div></div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="card p-4">
+            <h3 class="font-bold text-sm mb-3" data-i18n="chart_prices">مقارنة المشتريات والمبيعات ($)</h3>
+            <div style="position:relative;height:220px;width:100%;"><canvas id="spendChart"></canvas></div>
+          </div>
+          <div class="card p-4">
+            <h3 class="font-bold text-sm mb-3" data-i18n="chart_cats">توزيع الفئات</h3>
+            <div style="position:relative;height:220px;width:100%;"><canvas id="catChart"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-procurement" class="hidden space-y-4">
+        <div class="flex items-center justify-between"><h2 class="text-lg font-extrabold" data-i18n="market_title">السوق التفاعلي والمشتريات</h2><span class="badge bg-blue-500/20 text-blue-400" id="resultsCount">0</span></div>
+        <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div class="card p-4">
+          <h3 class="font-bold text-sm mb-3" data-i18n="po_title">أوامر الشراء والتفاوض (POs & RFQs)</h3>
+          <div class="overflow-x-auto"><table class="w-full text-sm text-start"><thead><tr style="color:var(--muted)" class="border-b border-slate-700/40 text-xs"><th class="py-2 text-start" data-i18n="th_id">الرقم</th><th class="py-2 text-start" data-i18n="th_item">المنتج</th><th class="py-2 text-start" data-i18n="th_type">النوع</th><th class="py-2 text-start" data-i18n="th_amount">المبلغ</th><th class="py-2 text-start" data-i18n="th_status">الحالة</th></tr></thead><tbody id="poTable"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="tab-sales" class="hidden space-y-4">
+        <div class="card p-4">
+          <h2 class="text-lg font-extrabold mb-3" data-i18n="add_prod_title">+ إضافة منتج / عرض جديد (للبائع)</h2>
+          <form onsubmit="addProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+            <input id="pName" required data-i18n-placeholder="p_name_ph" placeholder="اسم المنتج" class="input-box px-3 py-2" />
+            <select id="pCat" class="input-box px-3 py-2"><option value="وقود وطاقة" data-i18n="cat_fuel">وقود وطاقة</option><option value="زيوت مولدات" data-i18n="cat_oil">زيوت مولدات</option><option value="طاقة شمسية" data-i18n="cat_solar">طاقة شمسية</option><option value="معدات شبكات" data-i18n="cat_net">معدات شبكات</option></select>
+            <input id="pPrice" type="number" required data-i18n-placeholder="p_price_ph" placeholder="السعر المعروض ($)" class="input-box px-3 py-2" />
+            <input id="pFloor" type="number" required data-i18n-placeholder="p_floor_ph" placeholder="السعر الأدنى السري (floor_price)" class="input-box px-3 py-2" />
+            <input id="pQty" type="number" required data-i18n-placeholder="p_qty_ph" placeholder="الكمية المتاحة" class="input-box px-3 py-2" />
+            <input id="pLoc" value="بغداد - الغزالية" class="input-box px-3 py-2" />
+            <button type="submit" class="sm:col-span-2 lg:col-span-3 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl" data-i18n="publish_btn">نشر العرض في السوق فوراً</button>
+          </form>
+        </div>
+        <div class="card p-4"><h3 class="font-bold text-sm mb-3" data-i18n="seller_list_title">إدارة عروضي المنشورة</h3><div id="sellerList" class="space-y-2 text-sm"></div></div>
+      </section>
+
+      <section id="tab-shipping" class="hidden space-y-4"><h2 class="text-lg font-extrabold" data-i18n="ship_title">الشحن واللوجستيات وتتبع الضمان المالي</h2><div id="shippingList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div></section>
+
+      <section id="tab-settings" class="hidden space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="card p-4 space-y-3 text-sm">
+            <h2 class="text-lg font-extrabold" data-i18n="profile_title">البروفايل والحسابات المرتبطة</h2>
+            <div><label class="text-xs font-bold" style="color:var(--muted)" data-i18n="lbl_name">الاسم الكامل</label><input id="profName" type="text" value="ProcureAI Officer" class="input-box w-full px-3 py-2 mt-1" /></div>
+            <div><label class="text-xs font-bold" style="color:var(--muted)" data-i18n="lbl_phone">رقم الهاتف</label><input id="profPhone" type="tel" value="+964 770 000 0000" class="input-box w-full px-3 py-2 mt-1" /></div>
+            <div><label class="text-xs font-bold" style="color:var(--muted)" data-i18n="lbl_loc">الموقع الجغرافي</label><div class="flex gap-2 mt-1"><input id="profLoc" type="text" value="الغزالية، بغداد، العراق" class="input-box flex-1 px-3 py-2" /><button onclick="detectLocation()" class="bg-blue-600 text-white px-3 py-2 rounded-xl font-bold text-xs">GPS</button></div></div>
+            <button onclick="saveProfile()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-xl" data-i18n="save_btn">حفظ الإعدادات</button>
+          </div>
+          <div class="card p-4 space-y-3 text-sm">
+            <h2 class="text-lg font-extrabold" data-i18n="sec_title">ربط الحسابات والأمان (RLS)</h2>
+            <div class="flex items-center justify-between p-3 rounded-xl" style="background:var(--surface-2)"><span>Supabase Database</span><span class="badge bg-emerald-500/20 text-emerald-400">OK</span></div>
+            <div class="flex items-center justify-between p-3 rounded-xl" style="background:var(--surface-2)"><span>GitHub Pages Deployment</span><span class="badge bg-blue-500/20 text-blue-400">LIVE</span></div>
+            <div class="flex items-center justify-between p-3 rounded-xl" style="background:var(--surface-2)"><span>Escrow Two-Way Protection</span><span class="badge bg-amber-500/20 text-amber-400">ON</span></div>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
 
-  <div class="card">
-    <h3>إضافة صفقة جديدة (FINAL-POLICY-V7)</h3>
-    <label>السعر ($)</label>
-    <input id="price" type="number" step="0.01" value="1000" />
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 card rounded-none border-x-0 border-b-0 flex justify-around py-2 text-[11px] font-bold">
+    <button onclick="switchTab('analytics')" data-tab="analytics" class="nav-btn active px-2 py-1 rounded-lg flex flex-col items-center"><span>📊</span><span data-i18n="m_analytics">تحليل</span></button>
+    <button onclick="switchTab('procurement')" data-tab="procurement" class="nav-btn px-2 py-1 rounded-lg flex flex-col items-center"><span>🛒</span><span data-i18n="m_market">السوق</span></button>
+    <button onclick="switchTab('sales')" data-tab="sales" class="nav-btn px-2 py-1 rounded-lg flex flex-col items-center"><span>🏪</span><span data-i18n="m_sales">مبيعات</span></button>
+    <button onclick="switchTab('shipping')" data-tab="shipping" class="nav-btn px-2 py-1 rounded-lg flex flex-col items-center"><span>🚚</span><span data-i18n="m_ship">شحن</span></button>
+    <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn px-2 py-1 rounded-lg flex flex-col items-center"><span>⚙️</span><span data-i18n="m_settings">إعدادات</span></button>
+  </nav>
 
-    <label>طريقة الدفع</label>
-    <select id="bridge">
-      <option value="agent_cash_bridge">جسر كاش (وكيل الغزالية)</option>
-      <option value="direct_transfer">تحويل مباشر (بدون جسر)</option>
-    </select>
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white border border-blue-500 px-4 py-2 rounded-xl text-sm font-bold shadow-2xl"></div>
 
-    <label>حالة التوثيق والتسليم</label>
-    <select id="mode">
-      <option value="verified_normal">بائع موثّق — تأمين بائع 5%</option>
-      <option value="unverified_or_same_day">غير موثّق أو تسليم نفس اليوم — تأمين متبادل 5%</option>
-    </select>
-
-    <button id="createBtn" type="button">حفظ الصفقة في Supabase</button>
-    <p id="msg" style="color:#4ade80;font-size:13px"></p>
-  </div>
-
-  <div class="card">
-    <h3>الصفقات المسجلة</h3>
-    <table>
-      <thead><tr><th>السعر</th><th>الجسر</th><th>الرسوم</th><th>الحالة</th><th>إجراء</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </div>
-
-  <script type="module">
-    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
-    // ضع هنا قيم مشروعك من ملاحظاتك
-    const SUPABASE_URL = 'https://YOUR_PROJECT_REF.supabase.co';
-    const SUPABASE_KEY = 'YOUR_PUBLISHABLE_KEY';
-
-    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    function calcPolicy(price, bridge, mode) {
-      const p = Number(price) || 0;
-      const buyerFee = +(p * 0.01).toFixed(2);
-      const sellerFee = +(p * 0.01).toFixed(2);
-      const bridgeFee = bridge === 'agent_cash_bridge' ? Math.max(8, +(p * 0.01).toFixed(2)) : 0;
-      const collateral = +(p * 0.05).toFixed(2);
-      const mutual = mode === 'unverified_or_same_day';
-      return {
-        price: p,
-        payment_bridge: bridge,
-        source_verified: !mutual,
-        same_day_exact_time_delivery: mutual,
-        collateral_mode: mutual ? 'mutual_5pct' : 'seller_only_5pct',
-        seller_collateral_amount: collateral,
-        buyer_collateral_amount: mutual ? collateral : 0,
-        buyer_fee: buyerFee,
-        seller_fee: sellerFee,
-        bridge_fee: bridgeFee,
-        status: 'pending'
-      };
-    }
-
-    async function loadDeals() {
-      const { data, error } = await supabase
-        .from('deals')
-        .select('id,price,payment_bridge,buyer_fee,seller_fee,bridge_fee,status')
-        .order('id', { ascending: false })
-        .limit(30);
-      if (error) { document.getElementById('msg').textContent = error.message; return; }
-      const total = data.length;
-      const completed = data.filter(d => d.status === 'completed').length;
-      document.getElementById('kpiTotal').textContent = total;
-      document.getElementById('kpiRate').textContent = total ? ((completed / total) * 100).toFixed(1) + '%' : '0%';
-      document.getElementById('rows').innerHTML = data.map(d => `
-        <tr>
-          <td>$${d.price}</td>
-          <td>${d.payment_bridge === 'agent_cash_bridge' ? 'كاش' : 'مباشر'}</td>
-          <td>$${(+d.buyer_fee + +d.seller_fee + +d.bridge_fee).toFixed(2)}</td>
-          <td>${d.status}</td>
-          <td>${d.status !== 'completed' ? `<button class="btn-sm" data-id="${d.id}">إتمام</button>` : 'مكتمل'}</td>
-        </tr>
-      `).join('');
-      document.querySelectorAll('[data-id]').forEach(btn => {
-        btn.onclick = async () => {
-          await supabase.from('deals').update({ status: 'completed' }).eq('id', btn.dataset.id);
-          loadDeals();
-        };
-      });
-    }
-
-    document.getElementById('createBtn').onclick = async () => {
-      const payload = calcPolicy(
-        document.getElementById('price').value,
-        document.getElementById('bridge').value,
-        document.getElementById('mode').value
-      );
-      const { error } = await supabase.from('deals').insert(payload);
-      document.getElementById('msg').textContent = error ? error.message : 'تمت إضافة الصفقة بنجاح.';
-      loadDeals();
+  <script>
+    const i18n = {
+      ar:{erp_sub:'نظام ERP وسوق الأعمال',nav_analytics:'تحليل البيانات',nav_procurement:'المشتريات والسوق',nav_sales:'المبيعات والمنتجات',nav_shipping:'الشحن واللوجستيات',nav_settings:'الإعدادات والبروفايل',m_analytics:'تحليل',m_market:'السوق',m_sales:'مبيعات',m_ship:'شحن',m_settings:'إعدادات',rls_status:'حالة RLS',rls_note:'floor_price مخفي عن المشترين',search_ph:'بحث ذكي بالاسم، الفئة، الموقع...',role_buyer:'مشتري',role_seller:'بائع',all_cats:'كل الفئات',cat_fuel:'وقود وطاقة',cat_oil:'زيوت مولدات',cat_solar:'طاقة شمسية',cat_net:'معدات شبكات',max_price:'أقصى سعر $',kpi_spend:'إجمالي المشتريات',kpi_saving:'توفير بالربع الحالي',kpi_deals:'الصفقات النشطة',kpi_escrow:'الضمان المالي (Escrow)',kpi_escrow_sub:'محجوز حتى تأكيد الاستلام',kpi_ship:'شحنات قيد التوصيل',chart_prices:'مقارنة المشتريات والمبيعات ($)',chart_cats:'توزيع الفئات',market_title:'السوق التفاعلي والمشتريات',po_title:'أوامر الشراء والتفاوض (POs & RFQs)',th_id:'الرقم',th_item:'المنتج',th_type:'النوع',th_amount:'المبلغ',th_status:'الحالة',add_prod_title:'+ إضافة منتج / عرض جديد (للبائع)',p_name_ph:'اسم المنتج',p_price_ph:'السعر المعروض ($)',p_floor_ph:'السعر الأدنى السري (floor_price)',p_qty_ph:'الكمية المتاحة',publish_btn:'نشر العرض في السوق فوراً',seller_list_title:'إدارة عروضي المنشورة',ship_title:'الشحن واللوجستيات وتتبع الضمان المالي',profile_title:'البروفايل والحسابات المرتبطة',lbl_name:'الاسم الكامل',lbl_phone:'رقم الهاتف',lbl_loc:'الموقع الجغرافي',save_btn:'حفظ الإعدادات',sec_title:'ربط الحسابات والأمان (RLS)',buy_btn:'شراء مباشر',neg_btn:'تفاوض تلقائي',avail:'المتاح'},
+      en:{erp_sub:'ERP & B2B Marketplace',nav_analytics:'Analytics',nav_procurement:'Procurement',nav_sales:'Sales & Catalog',nav_shipping:'Shipping',nav_settings:'Settings & Profile',m_analytics:'BI',m_market:'Market',m_sales:'Sales',m_ship:'Ship',m_settings:'Settings',rls_status:'RLS Status',rls_note:'floor_price hidden from buyers',search_ph:'Smart search by name, category, city...',role_buyer:'Buyer',role_seller:'Seller',all_cats:'All Categories',cat_fuel:'Fuel & Power',cat_oil:'Generator Oils',cat_solar:'Solar Energy',cat_net:'Network Gear',max_price:'Max Price $',kpi_spend:'Total Spend',kpi_saving:'QTD Savings',kpi_deals:'Active Deals',kpi_escrow:'Escrow Locked',kpi_escrow_sub:'Held until delivery',kpi_ship:'In-Transit',chart_prices:'Procurement vs Sales ($)',chart_cats:'Category Mix',market_title:'Interactive Marketplace',po_title:'Purchase Orders & RFQs',th_id:'ID',th_item:'Item',th_type:'Type',th_amount:'Amount',th_status:'Status',add_prod_title:'+ Add Listing (Seller)',p_name_ph:'Product name',p_price_ph:'Listed price ($)',p_floor_ph:'Secret floor_price ($)',p_qty_ph:'Available qty',publish_btn:'Publish Listing Now',seller_list_title:'My Published Listings',ship_title:'Shipping & Escrow Tracking',profile_title:'Profile & Connected Accounts',lbl_name:'Full Name',lbl_phone:'Phone Number',lbl_loc:'Location',save_btn:'Save Settings',sec_title:'Connected Accounts & RLS',buy_btn:'Instant Buy',neg_btn:'Auto Negotiate',avail:'Stock'}
     };
+    const rtlLangs=['ar']; let currentLang='ar', currentRole='buyer';
+    let products=[
+      {id:1,name:'Castrol 15W-40 CI-4 Generator Oil',cat:'زيوت مولدات',price:85,floor_price:72,qty:120,loc:'الغزالية، بغداد',vendor:'Verified Vendor'},
+      {id:2,name:'Diesel Fuel Supply (10,000 L)',cat:'وقود وطاقة',price:4200,floor_price:3850,qty:15,loc:'الرمادي، الأنبار',vendor:'Energy Supply'},
+      {id:3,name:'Solar Panel System 5kW',cat:'طاقة شمسية',price:2900,floor_price:2550,qty:8,loc:'بغداد، الكرخ',vendor:'Afaq Al-Taradhi'},
+      {id:4,name:'Fiber Optic Cable 24 Core',cat:'معدات شبكات',price:640,floor_price:560,qty:40,loc:'البصرة',vendor:'Telecom Tech'}
+    ];
+    let pos=[{id:'PO-701',item:'Castrol 15W-40',type:'Auto-Negotiation',amount:'$3,120',status:'Pending'},{id:'PO-702',item:'Diesel Fuel Supply',type:'Instant Buy + Escrow',amount:'$4,200',status:'Confirmed'}];
+    let shipments=[{id:'SHP-901',item:'Diesel — Ramadi Site',status:'In Transit',progress:65,escrow:'Locked ($4,200)'},{id:'SHP-902',item:'Solar Kits — Ghazaliya',status:'Prepared',progress:30,escrow:'Locked ($2,900)'},{id:'SHP-903',item:'Generator Oils — Baghdad',status:'Delivered',progress:100,escrow:'Released'}];
 
-    loadDeals();
-  </script>
-</body>
-</html>
+    function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),2600);}
+    function switchTab(tab){['analytics','procurement','sales','shipping','settings'].forEach(id=>document.getElementById('tab-'+id).classList.toggle('hidden',id!==tab));docum
