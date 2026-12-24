@@ -229,3 +229,46 @@
     }, true);
   })();
 </script>
+<script>
+  (function () {
+    const map = {
+      'تحليل': 'analytics',
+      'السوق': 'market',
+      'مبيعات': 'sales',
+      'شحن': 'shipping',
+      'إعدادات': 'settings'
+    };
+
+    function showSection(key) {
+      const clean = String(key || '').replace(/^#/, '').replace(/^(tab-|section-|view-)/, '');
+      const candidates = [clean, 'tab-' + clean, 'section-' + clean, 'view-' + clean];
+      const sections = document.querySelectorAll('section, [data-tab-panel], .tab-panel, [id^="tab-"], [id^="view-"]');
+      let found = false;
+
+      sections.forEach((el) => {
+        const match = candidates.includes(el.id) || candidates.includes(el.dataset.tabPanel);
+        el.style.display = match ? '' : 'none';
+        el.classList.toggle('hidden', !match);
+        el.classList.toggle('active', match);
+        if (match) found = true;
+      });
+      return found;
+    }
+
+    document.addEventListener('click', function (e) {
+      const nav = e.target.closest('nav:last-of-type button, nav:last-of-type a, footer button, footer a, [class*="bottom"] button, [class*="bottom"] a');
+      if (!nav) return;
+
+      const label = (nav.innerText || '').trim();
+      const key = nav.dataset.tab || nav.getAttribute('href') || map[label] || label;
+
+      if (typeof window.switchTab === 'function') {
+        try { window.switchTab(key, nav); } catch (_) {}
+      }
+      showSection(key);
+
+      nav.parentElement?.querySelectorAll('button, a').forEach((b) => b.classList.remove('active'));
+      nav.classList.add('active');
+    }, true);
+  })();
+</script>
