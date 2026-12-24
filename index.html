@@ -27,11 +27,11 @@
         <div class="text-xs" style="color:var(--muted)" data-i18n="erp_sub">نظام ERP وسوق الأعمال</div>
       </div>
     </div>
-    <button onclick="switchTab('analytics')" data-tab="analytics" class="nav-btn active flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm"><span>📊</span><span data-i18n="nav_analytics">تحليل البيانات</span></button>
-    <button onclick="switchTab('procurement')" data-tab="procurement" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm"><span>🛒</span><span data-i18n="nav_procurement">المشتريات والسوق</span></button>
-    <button onclick="try { runAction(); } catch (e) { console.warn(e); }">تنفيذ</button>
-    <button onclick="switchTab('shipping')" data-tab="shipping" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm"><span>🚚</span><span data-i18n="nav_shipping">الشحن واللوجستيات</span></button>
-    <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm"><span>⚙️</span><span data-i18n="nav_settings">الإعدادات والبروفايل</span></button>
+    <button type="button" onclick="switchTab('analytics', this)" data-tab="analytics" class="nav-btn active flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm"><span>📊</span><span data-i18n="nav_analytics">تحليل البيانات</span></button>
+    <button type="button" onclick="switchTab('procurement', this)" data-tab="procurement" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm"><span>🛒</span><span data-i18n="nav_procurement">المشتريات والسوق</span></button>
+    <button type="button" onclick="switchTab('sales', this)" data-tab="sales" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm"><span>🏪</span><span data-i18n="nav_sales">المبيعات والمنتجات</span></button>
+    <button type="button" onclick="switchTab('shipping', this)" data-tab="shipping" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm"><span>🚚</span><span data-i18n="nav_shipping">الشحن واللوجستيات</span></button>
+    <button type="button" onclick="switchTab('settings', this)" data-tab="settings" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm"><span>⚙️</span><span data-i18n="nav_settings">الإعدادات والبروفايل</span></button>
     <div class="mt-auto p-3 rounded-xl text-xs" style="background:var(--surface-2)">
       <div class="flex items-center justify-between mb-1"><span class="font-bold" data-i18n="rls_status">حالة RLS</span><span class="badge bg-emerald-500/20 text-emerald-400">PASS</span></div>
       <div style="color:var(--muted)" data-i18n="rls_note">floor_price مخفي عن المشترين</div>
@@ -63,12 +63,12 @@
           <option value="es">Español (ES)</option><option value="pt">Português (PT)</option><option value="it">Italiano (IT)</option>
           <option value="ru">Русский (RU)</option><option value="sv">Svenska (SV)</option><option value="de">Deutsch (DE)</option>
         </select>
-        <button onclick="toggleTheme()" class="input-box px-2.5 py-1.5 text-xs font-bold" id="themeBtn">☀️</button>
+        <button type="button" onclick="toggleTheme()" class="input-box px-2.5 py-1.5 text-xs font-bold" id="themeBtn">☀️</button>
       </div>
     </header>
 
     <div class="px-4 pt-3 flex flex-wrap items-center gap-2 text-xs">
-      <button onclick="detectLocation()" class="input-box px-3 py-1.5 flex items-center gap-1.5 font-semibold"><span>📍</span><span id="locLabel">الغزالية، بغداد</span></button>
+      <button type="button" onclick="detectLocation()" class="input-box px-3 py-1.5 flex items-center gap-1.5 font-semibold"><span>📍</span><span id="locLabel">الغزالية، بغداد</span></button>
       <select id="catFilter" onchange="renderProducts()" class="input-box px-3 py-1.5 font-semibold">
         <option value="all" data-i18n="all_cats">كل الفئات</option>
         <option value="وقود وطاقة" data-i18n="cat_fuel">وقود وطاقة</option>
@@ -132,8 +132,8 @@
             <h2 class="text-lg font-extrabold" data-i18n="profile_title">البروفايل والحسابات المرتبطة</h2>
             <div><label class="text-xs font-bold" style="color:var(--muted)" data-i18n="lbl_name">الاسم الكامل</label><input id="profName" type="text" value="ProcureAI Officer" class="input-box w-full px-3 py-2 mt-1" /></div>
             <div><label class="text-xs font-bold" style="color:var(--muted)" data-i18n="lbl_phone">رقم الهاتف</label><input id="profPhone" type="tel" value="+964 770 000 0000" class="input-box w-full px-3 py-2 mt-1" /></div>
-            <div><label class="text-xs font-bold" style="color:var(--muted)" data-i18n="lbl_loc">الموقع الجغرافي</label><div class="flex gap-2 mt-1"><input id="profLoc" type="text" value="الغزالية، بغداد، العراق" class="input-box flex-1 px-3 py-2" /><button onclick="detectLocation()" class="bg-blue-600 text-white px-3 py-2 rounded-xl font-bold text-xs">GPS</button></div></div>
-            <button onclick="saveProfile()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-xl" data-i18n="save_btn">حفظ الإعدادات</button>
+            <div><label class="text-xs font-bold" style="color:var(--muted)" data-i18n="lbl_loc">الموقع الجغرافي</label><div class="flex gap-2 mt-1"><input id="profLoc" type="text" value="الغزالية، بغداد، العراق" class="input-box flex-1 px-3 py-2" /><button type="button" onclick="detectLocation()" class="bg-blue-600 text-white px-3 py-2 rounded-xl font-bold text-xs">GPS</button></div></div>
+            <button type="button" onclick="saveProfile()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-xl" data-i18n="save_btn">حفظ الإعدادات</button>
           </div>
           <div class="card p-4 space-y-3 text-sm">
             <h2 class="text-lg font-extrabold" data-i18n="sec_title">ربط الحسابات والأمان (RLS)</h2>
@@ -147,11 +147,11 @@
   </div>
 
   <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 card rounded-none border-x-0 border-b-0 flex justify-around py-2 text-[11px] font-bold">
-    <button onclick="switchTab('analytics')" data-tab="analytics" class="nav-btn active px-2 py-1 rounded-lg flex flex-col items-center"><span>📊</span><span data-i18n="m_analytics">تحليل</span></button>
-    <button onclick="switchTab('procurement')" data-tab="procurement" class="nav-btn px-2 py-1 rounded-lg flex flex-col items-center"><span>🛒</span><span data-i18n="m_market">السوق</span></button>
-    <button onclick="switchTab('sales')" data-tab="sales" class="nav-btn px-2 py-1 rounded-lg flex flex-col items-center"><span>🏪</span><span data-i18n="m_sales">مبيعات</span></button>
-    <button onclick="switchTab('shipping')" data-tab="shipping" class="nav-btn px-2 py-1 rounded-lg flex flex-col items-center"><span>🚚</span><span data-i18n="m_ship">شحن</span></button>
-    <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn px-2 py-1 rounded-lg flex flex-col items-center"><span>⚙️</span><span data-i18n="m_settings">إعدادات</span></button>
+    <button type="button" onclick="switchTab('analytics', this)" data-tab="analytics" class="nav-btn active px-2 py-1 rounded-lg flex flex-col items-center"><span>📊</span><span data-i18n="m_analytics">تحليل</span></button>
+    <button type="button" onclick="switchTab('procurement', this)" data-tab="procurement" class="nav-btn px-2 py-1 rounded-lg flex flex-col items-center"><span>🛒</span><span data-i18n="m_market">السوق</span></button>
+    <button type="button" onclick="switchTab('sales', this)" data-tab="sales" class="nav-btn px-2 py-1 rounded-lg flex flex-col items-center"><span>🏪</span><span data-i18n="m_sales">مبيعات</span></button>
+    <button type="button" onclick="switchTab('shipping', this)" data-tab="shipping" class="nav-btn px-2 py-1 rounded-lg flex flex-col items-center"><span>🚚</span><span data-i18n="m_ship">شحن</span></button>
+    <button type="button" onclick="switchTab('settings', this)" data-tab="settings" class="nav-btn px-2 py-1 rounded-lg flex flex-col items-center"><span>⚙️</span><span data-i18n="m_settings">إعدادات</span></button>
   </nav>
 
   <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white border border-blue-500 px-4 py-2 rounded-xl text-sm font-bold shadow-2xl"></div>
@@ -161,114 +161,249 @@
       ar:{erp_sub:'نظام ERP وسوق الأعمال',nav_analytics:'تحليل البيانات',nav_procurement:'المشتريات والسوق',nav_sales:'المبيعات والمنتجات',nav_shipping:'الشحن واللوجستيات',nav_settings:'الإعدادات والبروفايل',m_analytics:'تحليل',m_market:'السوق',m_sales:'مبيعات',m_ship:'شحن',m_settings:'إعدادات',rls_status:'حالة RLS',rls_note:'floor_price مخفي عن المشترين',search_ph:'بحث ذكي بالاسم، الفئة، الموقع...',role_buyer:'مشتري',role_seller:'بائع',all_cats:'كل الفئات',cat_fuel:'وقود وطاقة',cat_oil:'زيوت مولدات',cat_solar:'طاقة شمسية',cat_net:'معدات شبكات',max_price:'أقصى سعر $',kpi_spend:'إجمالي المشتريات',kpi_saving:'توفير بالربع الحالي',kpi_deals:'الصفقات النشطة',kpi_escrow:'الضمان المالي (Escrow)',kpi_escrow_sub:'محجوز حتى تأكيد الاستلام',kpi_ship:'شحنات قيد التوصيل',chart_prices:'مقارنة المشتريات والمبيعات ($)',chart_cats:'توزيع الفئات',market_title:'السوق التفاعلي والمشتريات',po_title:'أوامر الشراء والتفاوض (POs & RFQs)',th_id:'الرقم',th_item:'المنتج',th_type:'النوع',th_amount:'المبلغ',th_status:'الحالة',add_prod_title:'+ إضافة منتج / عرض جديد (للبائع)',p_name_ph:'اسم المنتج',p_price_ph:'السعر المعروض ($)',p_floor_ph:'السعر الأدنى السري (floor_price)',p_qty_ph:'الكمية المتاحة',publish_btn:'نشر العرض في السوق فوراً',seller_list_title:'إدارة عروضي المنشورة',ship_title:'الشحن واللوجستيات وتتبع الضمان المالي',profile_title:'البروفايل والحسابات المرتبطة',lbl_name:'الاسم الكامل',lbl_phone:'رقم الهاتف',lbl_loc:'الموقع الجغرافي',save_btn:'حفظ الإعدادات',sec_title:'ربط الحسابات والأمان (RLS)',buy_btn:'شراء مباشر',neg_btn:'تفاوض تلقائي',avail:'المتاح'},
       en:{erp_sub:'ERP & B2B Marketplace',nav_analytics:'Analytics',nav_procurement:'Procurement',nav_sales:'Sales & Catalog',nav_shipping:'Shipping',nav_settings:'Settings & Profile',m_analytics:'BI',m_market:'Market',m_sales:'Sales',m_ship:'Ship',m_settings:'Settings',rls_status:'RLS Status',rls_note:'floor_price hidden from buyers',search_ph:'Smart search by name, category, city...',role_buyer:'Buyer',role_seller:'Seller',all_cats:'All Categories',cat_fuel:'Fuel & Power',cat_oil:'Generator Oils',cat_solar:'Solar Energy',cat_net:'Network Gear',max_price:'Max Price $',kpi_spend:'Total Spend',kpi_saving:'QTD Savings',kpi_deals:'Active Deals',kpi_escrow:'Escrow Locked',kpi_escrow_sub:'Held until delivery',kpi_ship:'In-Transit',chart_prices:'Procurement vs Sales ($)',chart_cats:'Category Mix',market_title:'Interactive Marketplace',po_title:'Purchase Orders & RFQs',th_id:'ID',th_item:'Item',th_type:'Type',th_amount:'Amount',th_status:'Status',add_prod_title:'+ Add Listing (Seller)',p_name_ph:'Product name',p_price_ph:'Listed price ($)',p_floor_ph:'Secret floor_price ($)',p_qty_ph:'Available qty',publish_btn:'Publish Listing Now',seller_list_title:'My Published Listings',ship_title:'Shipping & Escrow Tracking',profile_title:'Profile & Connected Accounts',lbl_name:'Full Name',lbl_phone:'Phone Number',lbl_loc:'Location',save_btn:'Save Settings',sec_title:'Connected Accounts & RLS',buy_btn:'Instant Buy',neg_btn:'Auto Negotiate',avail:'Stock'}
     };
-    const rtlLangs=['ar']; let currentLang='ar', currentRole='buyer';
-    let products=[
+    const rtlLangs = ['ar'];
+    let currentLang = 'ar', currentRole = 'buyer';
+    let products = [
       {id:1,name:'Castrol 15W-40 CI-4 Generator Oil',cat:'زيوت مولدات',price:85,floor_price:72,qty:120,loc:'الغزالية، بغداد',vendor:'Verified Vendor'},
       {id:2,name:'Diesel Fuel Supply (10,000 L)',cat:'وقود وطاقة',price:4200,floor_price:3850,qty:15,loc:'الرمادي، الأنبار',vendor:'Energy Supply'},
       {id:3,name:'Solar Panel System 5kW',cat:'طاقة شمسية',price:2900,floor_price:2550,qty:8,loc:'بغداد، الكرخ',vendor:'Afaq Al-Taradhi'},
       {id:4,name:'Fiber Optic Cable 24 Core',cat:'معدات شبكات',price:640,floor_price:560,qty:40,loc:'البصرة',vendor:'Telecom Tech'}
     ];
-    let pos=[{id:'PO-701',item:'Castrol 15W-40',type:'Auto-Negotiation',amount:'$3,120',status:'Pending'},{id:'PO-702',item:'Diesel Fuel Supply',type:'Instant Buy + Escrow',amount:'$4,200',status:'Confirmed'}];
-    let shipments=[{id:'SHP-901',item:'Diesel — Ramadi Site',status:'In Transit',progress:65,escrow:'Locked ($4,200)'},{id:'SHP-902',item:'Solar Kits — Ghazaliya',status:'Prepared',progress:30,escrow:'Locked ($2,900)'},{id:'SHP-903',item:'Generator Oils — Baghdad',status:'Delivered',progress:100,escrow:'Released'}];
+    let pos = [
+      {id:'PO-701',item:'Castrol 15W-40',type:'Auto-Negotiation',amount:'$3,120',status:'Pending'},
+      {id:'PO-702',item:'Diesel Fuel Supply',type:'Instant Buy + Escrow',amount:'$4,200',status:'Confirmed'}
+    ];
+    let shipments = [
+      {id:'SHP-901',item:'Diesel — Ramadi Site',status:'In Transit',progress:65,escrow:'Locked ($4,200)'},
+      {id:'SHP-902',item:'Solar Kits — Ghazaliya',status:'Prepared',progress:30,escrow:'Locked ($2,900)'},
+      {id:'SHP-903',item:'Generator Oils — Baghdad',status:'Delivered',progress:100,escrow:'Released'}
+    ];
 
-    function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),2600);}
-    function switchTab(tab){['analytics','procurement','sales','shipping','settings'].forEach(id=>document.getElementById('tab-'+id).classList.toggle('hidden',id!==tab));docum
-<script>
-  window.switchTab = window.switchTab || function(tabName, el) {
-    const panels = document.querySelectorAll('[id^="tab-"], .tab-panel, [data-tab-panel]');
-    panels.forEach(p => p.style.display = 'none');
-    const target = document.getElementById('tab-' + tabName)
-      || document.getElementById(tabName)
-      || document.querySelector('[data-tab-panel="' + tabName + '"]');
-    if (target) target.style.display = 'block';
-    document.querySelectorAll('[onclick*="switchTab"]').forEach(btn => btn.classList.remove('active'));
-    if (el) el.classList.add('active');
-  };
-</script>
-<script>
-  (function () {
-    function activateTab(key, triggerEl) {
-      const name = String(key || '').replace(/^tab-/, '');
-      const panels = document.querySelectorAll('[id^="tab-"], [data-tab-panel], .tab-panel, .tab-content');
-      let matched = false;
-
-      panels.forEach((el) => {
-        const idMatch = el.id === name || el.id === 'tab-' + name;
-        const attrMatch = el.getAttribute('data-tab-panel') === name;
-        const show = idMatch || attrMatch;
-        el.style.display = show ? '' : 'none';
-        el.classList.toggle('active', show);
-        el.classList.toggle('hidden', !show);
-        if (show) matched = true;
-      });
-
-      document.querySelectorAll('button, a, [role="tab"]').forEach((btn) => {
-        btn.classList.remove('active', 'bg-blue-600', 'text-white');
-      });
-      if (triggerEl) {
-        triggerEl.classList.add('active');
-      }
-      return matched;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
     }
 
-    window.switchTab = function (tabName, el) {
-      return activateTab(tabName, el || document.activeElement);
-    };
-
-    document.addEventListener('click', function (e) {
-      const btn = e.target.closest('button, a, [role="tab"]');
-      if (!btn) return;
-      const onclickText = btn.getAttribute('onclick') || '';
-      const match = onclickText.match(/switchTab\s*\(\s*['"]([^'"]+)['"]/);
-      const tabKey = btn.dataset.tab || (match && match[1]);
-      if (tabKey) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        activateTab(tabKey, btn);
-      }
-    }, true);
-  })();
-</script>
-<script>
-  (function () {
-    const map = {
-      'تحليل': 'analytics',
-      'السوق': 'market',
-      'مبيعات': 'sales',
-      'شحن': 'shipping',
-      'إعدادات': 'settings'
-    };
-
-    function showSection(key) {
-      const clean = String(key || '').replace(/^#/, '').replace(/^(tab-|section-|view-)/, '');
-      const candidates = [clean, 'tab-' + clean, 'section-' + clean, 'view-' + clean];
-      const sections = document.querySelectorAll('section, [data-tab-panel], .tab-panel, [id^="tab-"], [id^="view-"]');
-      let found = false;
-
-      sections.forEach((el) => {
-        const match = candidates.includes(el.id) || candidates.includes(el.dataset.tabPanel);
-        el.style.display = match ? '' : 'none';
-        el.classList.toggle('hidden', !match);
-        el.classList.toggle('active', match);
-        if (match) found = true;
+    function switchTab(tab, el) {
+      const tabs = ['analytics','procurement','sales','shipping','settings'];
+      const targetTab = tabs.includes(tab) ? tab : 'analytics';
+      tabs.forEach(id => {
+        const sec = document.getElementById('tab-' + id);
+        if (sec) sec.classList.toggle('hidden', id !== targetTab);
       });
-      return found;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === targetTab);
+      });
+      if (el) el.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    window.switchTab = switchTab;
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️' : '🌙';
     }
 
-    document.addEventListener('click', function (e) {
-      const nav = e.target.closest('nav:last-of-type button, nav:last-of-type a, footer button, footer a, [class*="bottom"] button, [class*="bottom"] a');
-      if (!nav) return;
+    function setLang(lang) {
+      currentLang = lang;
+      const dict = i18n[lang] || i18n.ar;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = rtlLangs.includes(lang) ? 'rtl' : 'ltr';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const k = el.dataset.i18nPlaceholder;
+        if (dict[k]) el.placeholder = dict[k];
+      });
+      renderProducts();
+    }
 
-      const label = (nav.innerText || '').trim();
-      const key = nav.dataset.tab || nav.getAttribute('href') || map[label] || label;
+    function changeRole(role) {
+      currentRole = role;
+      renderProducts();
+      renderSellerList();
+      showToast(role === 'seller' ? 'تم التبديل إلى وضع البائع' : 'تم التبديل إلى وضع المشتري');
+    }
 
-      if (typeof window.switchTab === 'function') {
-        try { window.switchTab(key, nav); } catch (_) {}
-      }
-      showSection(key);
+    function detectLocation() {
+      if (!navigator.geolocation) return showToast('الموقع الجغرافي غير مدعوم');
+      navigator.geolocation.getCurrentPosition(
+        () => {
+          document.getElementById('locLabel').textContent = 'الغزالية، بغداد (GPS)';
+          showToast('تم تحديث الموقع');
+        },
+        () => showToast('تعذر الوصول إلى GPS')
+      );
+    }
 
-      nav.parentElement?.querySelectorAll('button, a').forEach((b) => b.classList.remove('active'));
-      nav.classList.add('active');
-    }, true);
-  })();
-</script>
+    function handleSearch(q) {
+      const box = document.getElementById('searchDropdown');
+      const term = (q || '').trim().toLowerCase();
+      if (!term) return box.classList.add('hidden');
+      const matches = products.filter(p =>
+        p.name.toLowerCase().includes(term) ||
+        p.cat.toLowerCase().includes(term) ||
+        p.loc.toLowerCase().includes(term)
+      );
+      box.innerHTML = matches.length
+        ? matches.map(m => `<div class="p-2 hover:bg-slate-700/30 rounded cursor-pointer" onclick="switchTab('procurement');document.getElementById('searchDropdown').classList.add('hidden');">${m.name} — $${m.price}</div>`).join('')
+        : '<div class="p-2 text-slate-400">لا توجد نتائج</div>';
+      box.classList.remove('hidden');
+    }
+
+    function handleImageSearch() {
+      switchTab('procurement');
+      showToast('تمت مطابقة الصورة مع المنتجات المتاحة');
+    }
+
+    function renderProducts() {
+      const cat = document.getElementById('catFilter').value;
+      const maxPrice = parseFloat(document.getElementById('maxPriceFilter').value) || Infinity;
+      const q = (document.getElementById('smartSearch').value || '').trim().toLowerCase();
+      const dict = i18n[currentLang] || i18n.ar;
+
+      const list = products.filter(p =>
+        (cat === 'all' || p.cat === cat) &&
+        p.price <= maxPrice &&
+        (!q || p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q) || p.loc.toLowerCase().includes(q))
+      );
+
+      document.getElementById('resultsCount').textContent = list.length;
+      document.getElementById('productsGrid').innerHTML = list.map(p => `
+        <div class="card p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="badge bg-blue-500/20 text-blue-400">${p.cat}</span>
+              <span class="text-xs" style="color:var(--muted)">${p.loc}</span>
+            </div>
+            <h4 class="font-extrabold text-base mt-2">${p.name}</h4>
+            <div class="text-xs mt-1" style="color:var(--muted)">${p.vendor} • ${dict.avail}: ${p.qty}</div>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-700/30">
+            <div>
+              <div class="text-lg font-extrabold text-blue-400">$${p.price.toLocaleString()}</div>
+              ${currentRole === 'seller' ? `<div class="text-[11px] text-amber-400">Floor: $${p.floor_price}</div>` : ''}
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="instantBuy(${p.id})" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-lg">${dict.buy_btn}</button>
+              <button type="button" onclick="autoNegotiate(${p.id})" class="input-box text-xs font-bold px-2.5 py-2">${dict.neg_btn}</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function instantBuy(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      pos.unshift({ id: 'PO-' + Math.floor(703 + Math.random()*200), item: p.name, type: 'Instant Buy + Escrow', amount: '$' + p.price.toLocaleString(), status: 'Confirmed' });
+      renderPOs();
+      showToast('تم إنشاء أمر الشراء مع ضمان Escrow');
+    }
+
+    function autoNegotiate(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      const offer = Math.max(p.floor_price, Math.round(p.price * 0.93));
+      pos.unshift({ id: 'RFQ-' + Math.floor(100 + Math.random()*899), item: p.name, type: 'Auto-Negotiation', amount: '$' + offer.toLocaleString(), status: 'Pending' });
+      renderPOs();
+      showToast('تم إرسال عرض تفاوض تلقائي: $' + offer);
+    }
+
+    function addProduct(e) {
+      e.preventDefault();
+      const item = {
+        id: Date.now(),
+        name: document.getElementById('pName').value.trim(),
+        cat: document.getElementById('pCat').value,
+        price: Number(document.getElementById('pPrice').value),
+        floor_price: Number(document.getElementById('pFloor').value),
+        qty: Number(document.getElementById('pQty').value),
+        loc: document.getElementById('pLoc').value.trim() || 'بغداد',
+        vendor: document.getElementById('profName').value || 'Seller'
+      };
+      products.unshift(item);
+      e.target.reset();
+      renderProducts();
+      renderSellerList();
+      showToast('تم نشر العرض في السوق');
+    }
+
+    function renderSellerList() {
+      document.getElementById('sellerList').innerHTML = products.map(p => `
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl" style="background:var(--surface-2)">
+          <div><span class="font-bold">${p.name}</span> <span class="text-xs" style="color:var(--muted)">(${p.loc})</span></div>
+          <div class="text-xs font-bold">السعر: $${p.price} | Floor: $${p.floor_price} | الكمية: ${p.qty}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderPOs() {
+      document.getElementById('poTable').innerHTML = pos.map(r => `
+        <tr class="border-b border-slate-700/20">
+          <td class="py-2 font-bold">${r.id}</td>
+          <td class="py-2">${r.item}</td>
+          <td class="py-2">${r.type}</td>
+          <td class="py-2 font-bold">${r.amount}</td>
+          <td class="py-2"><span class="badge ${r.status === 'Confirmed' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}">${r.status}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderShipments() {
+      document.getElementById('kpiShips').textContent = shipments.filter(s => s.status !== 'Delivered').length;
+      document.getElementById('shippingList').innerHTML = shipments.map(s => `
+        <div class="card p-4 space-y-2">
+          <div class="flex items-center justify-between"><span class="font-extrabold">${s.id}</span><span class="badge bg-blue-500/20 text-blue-400">${s.status}</span></div>
+          <div class="text-sm font-semibold">${s.item}</div>
+          <div class="w-full h-2 rounded-full overflow-hidden" style="background:var(--surface-2)"><div class="h-full bg-blue-500" style="width:${s.progress}%"></div></div>
+          <div class="text-xs" style="color:var(--muted)">Escrow: ${s.escrow}</div>
+        </div>
+      `).join('');
+    }
+
+    function saveProfile() {
+      document.getElementById('locLabel').textContent = document.getElementById('profLoc').value || 'الغزالية، بغداد';
+      showToast('تم حفظ إعدادات البروفايل');
+    }
+
+    function initCharts() {
+      if (typeof Chart === 'undefined') return;
+      new Chart(document.getElementById('spendChart'), {
+        type: 'bar',
+        data: {
+          labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+          datasets: [
+            { label: 'Procurement ($)', data: [31000, 36500, 38200, 37100], backgroundColor: '#3b82f6', borderRadius: 6 },
+            { label: 'Sales ($)', data: [24000, 29000, 33500, 35800], backgroundColor: '#10b981', borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#94a3b8' } } } }
+      });
+      new Chart(document.getElementById('catChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['وقود وطاقة', 'زيوت مولدات', 'طاقة شمسية', 'معدات شبكات'],
+          datasets: [{ data: [42, 22, 20, 16], backgroundColor: ['#3b82f6', '#f59e0b', '#10b981', '#8b5cf6'] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#94a3b8' } } } }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderProducts();
+      renderSellerList();
+      renderPOs();
+      renderShipments();
+      initCharts();
+    });
+  </script>
+</body>
+</html>
