@@ -173,3 +173,15 @@
 
     function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),2600);}
     function switchTab(tab){['analytics','procurement','sales','shipping','settings'].forEach(id=>document.getElementById('tab-'+id).classList.toggle('hidden',id!==tab));docum
+<script>
+  window.switchTab = window.switchTab || function(tabName, el) {
+    const panels = document.querySelectorAll('[id^="tab-"], .tab-panel, [data-tab-panel]');
+    panels.forEach(p => p.style.display = 'none');
+    const target = document.getElementById('tab-' + tabName)
+      || document.getElementById(tabName)
+      || document.querySelector('[data-tab-panel="' + tabName + '"]');
+    if (target) target.style.display = 'block';
+    document.querySelectorAll('[onclick*="switchTab"]').forEach(btn => btn.classList.remove('active'));
+    if (el) el.classList.add('active');
+  };
+</script>
