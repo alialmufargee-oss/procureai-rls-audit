@@ -185,3 +185,47 @@
     if (el) el.classList.add('active');
   };
 </script>
+<script>
+  (function () {
+    function activateTab(key, triggerEl) {
+      const name = String(key || '').replace(/^tab-/, '');
+      const panels = document.querySelectorAll('[id^="tab-"], [data-tab-panel], .tab-panel, .tab-content');
+      let matched = false;
+
+      panels.forEach((el) => {
+        const idMatch = el.id === name || el.id === 'tab-' + name;
+        const attrMatch = el.getAttribute('data-tab-panel') === name;
+        const show = idMatch || attrMatch;
+        el.style.display = show ? '' : 'none';
+        el.classList.toggle('active', show);
+        el.classList.toggle('hidden', !show);
+        if (show) matched = true;
+      });
+
+      document.querySelectorAll('button, a, [role="tab"]').forEach((btn) => {
+        btn.classList.remove('active', 'bg-blue-600', 'text-white');
+      });
+      if (triggerEl) {
+        triggerEl.classList.add('active');
+      }
+      return matched;
+    }
+
+    window.switchTab = function (tabName, el) {
+      return activateTab(tabName, el || document.activeElement);
+    };
+
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('button, a, [role="tab"]');
+      if (!btn) return;
+      const onclickText = btn.getAttribute('onclick') || '';
+      const match = onclickText.match(/switchTab\s*\(\s*['"]([^'"]+)['"]/);
+      const tabKey = btn.dataset.tab || (match && match[1]);
+      if (tabKey) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        activateTab(tabKey, btn);
+      }
+    }, true);
+  })();
+</script>
